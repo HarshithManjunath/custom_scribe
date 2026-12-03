@@ -34,3 +34,13 @@ The initial upload integration revealed an S3 backend absent from the reference'
 - Session recovery after a completed summary was verified. Deliberately interrupting a paid job at every processing stage was not tested.
 
 Deployment configuration and operation details are in `README.md`.
+
+## Direct microphone recording enhancement
+
+- All 16 tests passed, including nine new recorder tests for start/pause/resume/stop, paused duration exclusion, preserving the final audio chunk, stop while paused, the 150-minute limit, permission denial, microphone disconnection, cleanup during pending permission and active capture, very short recordings, and MP4/M4A format selection.
+- Strict TypeScript checking and the production build passed.
+- Browser verification used the actual recorder component and browser MediaRecorder with a synthetic Web Audio stream supplied by a temporary local harness. The harness was removed after verification; it is not part of the deployed app. No real microphone permission was requested, no ambient audio was captured, and no paid API calls were made for this enhancement check.
+- Verified Start, Pause, Resume, and Stop controls; the elapsed clock remained unchanged across paused observations, then advanced after resuming.
+- Stopping produced a WebM file, an audio preview/download control, a populated file selection and duration, and an enabled Create meeting notes button. Upload/reset/sign-out actions were disabled during capture.
+- Clicking Create meeting notes successfully converted the captured WebM with FFmpeg and reached the existing Sarvam job endpoint. The isolated test server intentionally had no Sarvam key, so processing stopped at the expected missing-key response before any provider request.
+- Real hardware microphone permission behavior and long microphone recordings remain acceptance checks for the target devices. HTTPS or localhost is required; the permissions header now allows microphone access from the app's own origin.

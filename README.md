@@ -2,6 +2,14 @@
 
 A Vercel-ready meeting notes app for English and Tamil audio/video recordings, up to **150 minutes**. Sarvam Saaras v4 translates speech into English; OpenRouter creates a consolidated summary, key points, decisions, action items, and open questions.
 
+## Record directly
+
+Use **Start recording** to capture microphone audio in the app, **Pause recording** / **Resume recording** to omit breaks, and **Stop recording** to finish. The elapsed timer excludes pauses. After stopping, preview or download the recording, then choose **Create meeting notes** to run the same Sarvam and Qwen pipeline as an uploaded file. You can still upload existing audio and video files.
+
+Microphone recording requires browser permission and HTTPS (localhost works for development). The app enables microphone access only for its own origin using `Permissions-Policy: microphone=(self)`. It records microphone audio, including sound the microphone can hear; it does not directly capture system/tab audio or video. The browser chooses a supported WebM/Opus, MP4, or Ogg format. Captured duration comes from the recording timer because browser-generated WebM files can omit finite duration metadata.
+
+The recorder automatically stops at 150 minutes. Keep the tab open and the device awake while recording. Audio is held in browser memory until processing, and is not saved in sessionStorage: download the recording to keep a copy before navigating away or closing the tab. The microphone is released on stop, failure, or leaving the page. A disconnected microphone saves the captured portion when the browser supplies it.
+
 ## Run locally
 
 Requires Node.js 22.13+ (Node 24 LTS recommended).
