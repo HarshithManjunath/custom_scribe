@@ -26,9 +26,9 @@ export function providerUrl(raw: string) {
   return url;
 }
 
-export async function createJob(filename: string, size: number, language: string, diarization: boolean): Promise<Job> {
+export async function createJob(filename: string, size: number, diarization: boolean): Promise<Job> {
   const job = await sarvam<{ job_id: string }>("", { job_parameters: {
-    model: "saaras:v4", mode: "translate", language_code: language,
+    model: "saaras:v4", mode: "translate", language_code: "unknown",
     with_diarization: diarization, timestamp_granularity: "segment",
   } });
   const links = await sarvam<{ storage_container_type: string; upload_urls: Record<string, { file_url: string }> }>("/upload-files", { job_id: job.job_id, files: [filename] });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, Check, ChevronDown, CircleHelp, Clock3, Download, FileAudio2, FileText, Globe2, Headphones, Layers3, ListChecks, LoaderCircle, LockKeyhole, LogOut, Play, Plus, ShieldCheck, Sparkles, UploadCloud, X } from "lucide-react";
+import { AudioLines, Check, CircleHelp, Clock3, Download, FileAudio2, FileText, Globe2, Headphones, Layers3, ListChecks, LoaderCircle, LockKeyhole, LogOut, Play, Plus, ShieldCheck, Sparkles, UploadCloud, X } from "lucide-react";
 import { CHUNK_BYTES, EXTENSIONS, MAX_FILE_BYTES, SUMMARY_MODEL, meetingTranscript, splitText, summaryMarkdown, time, type Meeting, type MeetingSummary, type Transcript } from "@/lib/shared";
 import { mediaDuration, prepareAudio } from "@/lib/media";
 import { AudioRecorder } from "./components/audio-recorder";
@@ -49,7 +49,6 @@ export default function Home() {
   const [recordingActive, setRecordingActive] = useState(false);
   const [recorderVersion, setRecorderVersion] = useState(0);
   const [title, setTitle] = useState("");
-  const [language, setLanguage] = useState("unknown");
   const [diarization, setDiarization] = useState(true);
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [busy, setBusy] = useState(false);
@@ -173,7 +172,7 @@ export default function Home() {
         const total = parts.reduce((sum, p) => sum + p.bytes.length, 0); let uploaded = 0;
         for (let i = 0; i < parts.length; i++) {
           const part = parts[i];
-          const { token } = await api("/api/jobs", { method: "POST", body: JSON.stringify({ filename: part.name, size: part.bytes.length, language, diarization }) }, controller.signal);
+          const { token } = await api("/api/jobs", { method: "POST", body: JSON.stringify({ filename: part.name, size: part.bytes.length, diarization }) }, controller.signal);
           for (let start = 0, index = 0; start < part.bytes.length; start += CHUNK_BYTES, index++) {
             setStatus(`Uploading audio part ${i + 1} of ${parts.length}…`);
             const bytes = part.bytes.slice(start, start + CHUNK_BYTES);
@@ -223,7 +222,7 @@ export default function Home() {
         <input ref={fileInput} id="recording" type="file" accept={EXTENSIONS.map((e) => `.${e}`).join(",")} className="sr-only" disabled={busy || reading || recordingActive} onChange={(e) => void selectFile(e.target.files?.[0])} />
         <button type="button" className={`dropzone ${dragging ? "dragging" : ""} ${file ? "has-file" : ""}`} disabled={busy || reading || recordingActive} onClick={() => fileInput.current?.click()} onDragOver={(e) => { e.preventDefault(); if (!busy && !recordingActive) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); void selectFile(e.dataTransfer.files[0]); }}><span className="upload-illustration">{reading ? <LoaderCircle size={27} className="spin" /> : file ? <FileAudio2 size={28} /> : <UploadCloud size={28} />}</span><strong>{reading ? "Reading your recording…" : file ? file.name : "Drop your audio or video here"}</strong><span>{file && duration ? `${time(duration)} · ${(file.size / 1024 / 1024).toFixed(1)} MB · Click to replace` : <>or <b>browse files</b> from your device</>}</span><small>MP3, MP4, WAV, M4A & more · Up to 150 min / 1 GB</small></button>
         <div className="field"><label htmlFor="title">Meeting name <span>Optional</span></label><input id="title" placeholder="e.g. Weekly product sync" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy} /></div>
-        <div className="field-row"><div className="field"><label htmlFor="language">Recording language</label><div className="select-wrap"><Globe2 size={16} /><select id="language" value={language} onChange={(e) => setLanguage(e.target.value)} disabled={busy}><option value="unknown">Auto-detect</option><option value="ta-IN">Tamil</option><option value="en-IN">English</option></select><ChevronDown size={15} /></div></div><div className="field"><label>Output language</label><div className="fixed-field"><span className="english-icon">En</span>English<Check size={14} /></div></div></div>
+        <div className="field-row"><div className="field"><label>Recording language</label><div className="fixed-field"><Globe2 size={16} />Auto-detect<Check size={14} /></div></div><div className="field"><label>Output language</label><div className="fixed-field"><span className="english-icon">En</span>English<Check size={14} /></div></div></div>
         <div className="field model-field"><label>Summary model <span>via OpenRouter</span></label><div className="fixed-field"><Sparkles size={16} />Qwen3 30B<Check size={14} /></div><small>Open weights · low-cost meeting summaries</small></div>
         <label className="toggle-row"><div><strong>Identify speakers</strong><small>Separate who said what in the transcript</small></div><input type="checkbox" checked={diarization} disabled={busy} onChange={(e) => setDiarization(e.target.checked)} /><span className="toggle" /></label>
         {duration && <p className="estimate"><Clock3 size={14} /> {Math.ceil(duration / 60)} min recording · Sarvam estimate ₹{(duration / 60 * (diarization ? 0.59 : 0.49)).toFixed(2)}<span>+ model usage</span></p>}

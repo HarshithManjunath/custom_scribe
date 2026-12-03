@@ -5,15 +5,15 @@ import { createJob, downloadTranscript, getStatus, startJob, type Job } from "@/
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const input = z.object({ filename: z.string().regex(/^part-\d{3}\.mp3$/), size: z.number().int().positive().max(4_000_000), language: z.enum(["unknown", "en-IN", "ta-IN"]), diarization: z.boolean() });
+const input = z.object({ filename: z.string().regex(/^part-\d{3}\.mp3$/), size: z.number().int().positive().max(4_000_000), diarization: z.boolean() });
 
 export async function POST(request: Request) {
   try {
     await requireAuth(request);
     const parsed = input.safeParse(await readJson(request));
     if (!parsed.success) throw new AppError("Invalid audio part. Choose a recording and try again.");
-    const { filename, size, language, diarization } = parsed.data;
-    const job = await createJob(filename, size, language, diarization);
+    const { filename, size, diarization } = parsed.data;
+    const job = await createJob(filename, size, diarization);
     return Response.json({ token: seal(job, "job") }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return failure(error); }
 }
